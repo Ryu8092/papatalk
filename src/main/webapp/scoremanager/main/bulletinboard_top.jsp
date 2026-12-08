@@ -1,3 +1,4 @@
+
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
@@ -22,7 +23,7 @@
                 flex: 0 0 240px;
                 background: #fff;
                 border-radius: 14px;
-                box-shadow: 0 3px 12px rgba(31,55,85,.08);
+                box-shadow: 0 4px 16px rgba(31, 55, 85, 0.08);
                 padding: 20px;
                 box-sizing: border-box;
             }
@@ -302,8 +303,10 @@
                 }
 
                 .bulletin-sidebar {
-                    flex: none;
                     width: 100%;
+                    min-width: 0;
+                    flex: 0 0 auto;
+                    box-sizing: border-box;
                 }
 
                 .bulletin-main {
@@ -393,33 +396,70 @@
 
                                 <article class="post-card">
 
-                                    <a class="post-open-link"
-                                       href="/papatalk/scoremanager/main/RetrieveReplies.action?post_id=${post.post_id}">
+                                    <c:choose>
 
-                                        <h3 class="post-title">
-                                            <c:out value="${post.post_title}" />
-                                        </h3>
+                                        <%-- 詳細閲覧可能 --%>
+                                        <c:when test="${post.detail_allowed}">
 
-                                        <div class="post-content">
-                                            <c:out value="${post.post_content}" />
-                                        </div>
+                                            <a class="post-open-link"
+                                               href="/papatalk/scoremanager/main/RetrieveReplies.action?post_id=${post.post_id}">
 
-                                        <div class="post-info">
+                                                <h3 class="post-title">
+                                                    <c:out value="${post.post_title}" />
+                                                </h3>
 
-                                            <span class="post-user">
-                                                投稿者：<c:out value="${post.nickname}" />
-                                            </span>
+                                                <div class="post-content">
+                                                    <c:out value="${post.post_content}" />
+                                                </div>
 
-                                            <span>
-                                                投稿日：
-                                                <fmt:formatDate value="${post.post_date}"
-                                                                pattern="yyyy年MM月dd日 HH時mm分" />
-                                            </span>
+                                                <div class="post-info">
 
-                                        </div>
+                                                    <span class="post-user">
+                                                        投稿者：<c:out value="${post.nickname}" />
+                                                    </span>
 
-                                    </a>
+                                                    <span>
+                                                        投稿日：
+                                                        <fmt:formatDate value="${post.post_date}"
+                                                                        pattern="yyyy年MM月dd日 HH時mm分" />
+                                                    </span>
 
+                                                </div>
+
+                                            </a>
+
+                                        </c:when>
+
+                                        <%-- 詳細閲覧不可：タイトルのみ表示 --%>
+                                        <c:otherwise>
+
+                                            <h3 class="post-title">
+                                                <c:out value="${post.post_title}" />
+                                            </h3>
+
+                                            <div class="post-info">
+
+                                                <span class="post-user">
+                                                    投稿者：<c:out value="${post.nickname}" />
+                                                </span>
+
+                                                <span>
+                                                    投稿日：
+                                                    <fmt:formatDate value="${post.post_date}"
+                                                                    pattern="yyyy年MM月dd日 HH時mm分" />
+                                                </span>
+
+                                            </div>
+
+                                            <div class="reply-guide">
+                                                🔒 7日経過した投稿です。詳細の閲覧にはサブスク加入が必要です。
+                                            </div>
+
+                                        </c:otherwise>
+
+                                    </c:choose>
+
+                                    <%-- 通報フォーム --%>
                                     <div class="bottom-buttons">
 
                                         <div class="report-form">

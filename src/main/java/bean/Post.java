@@ -17,8 +17,8 @@ public class Post implements Serializable {
     private String nickname;
     // 投稿日時
     private Timestamp post_date;
-    // 閲覧期限
-    private Timestamp view_limit;
+ // 詳細閲覧可能か
+    private boolean detail_allowed;
  
     // 投稿ID
     public int getPost_id() {
@@ -68,11 +68,12 @@ public class Post implements Serializable {
         this.post_date = post_date;
     }
  
-    // 閲覧期限
-    public Timestamp getView_limit() {
-        return view_limit;
+    // 詳細閲覧可能か
+    public boolean isDetail_allowed() {
+        return detail_allowed;
     }
-    public void setView_limit(Timestamp view_limit) {
-        this.view_limit = view_limit;
+
+    public void setDetail_allowed(boolean detail_allowed) {
+        this.detail_allowed = detail_allowed;
     }
 }
