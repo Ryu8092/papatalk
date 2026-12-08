@@ -27,6 +27,7 @@ public class OsagariChatDao extends Dao {
 	        "ON c.BUYER_ID = u.USER_ID " +
 	        "WHERE p.SELLER_ID = ? " +
 	        "AND c.PRODUCT_ID = ? " +
+	        "AND c.SENDER_ID <> p.SELLER_ID " +
 	        "ORDER BY c.BUYER_ID";
 
 	    try (Connection con = getConnection();

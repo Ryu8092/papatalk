@@ -142,10 +142,14 @@
         <!-- 通報一覧に戻るボタン -->
         <div class="button-area">
 
-            <a href="<c:url value='/scoremanager/main/Operation.action'/>"
-               class="back-button">
-                通報一覧に戻る
-            </a>
+            <form
+		        action="${pageContext.request.contextPath}/scoremanager/main/SingleScreenDisplay.action"
+		        method="get">
+		
+		        <button type="submit" class="back-button">
+		            通報一覧に戻る
+		        </button>
+            </form>
 
         </div>
 

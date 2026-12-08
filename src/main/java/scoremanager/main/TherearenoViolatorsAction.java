@@ -62,7 +62,7 @@ public class TherearenoViolatorsAction extends Action {
 
         ReportDao dao = new ReportDao();
 
-        List<Report> reports = dao.selectByUserId(reportedUserId);
+        List<Report> reports = dao.selectByUserIdAndContentId(reportedUserId,reportContentId);
 
         request.setAttribute("reports", reports);
         request.setAttribute("reportedUserId", reportedUserId);

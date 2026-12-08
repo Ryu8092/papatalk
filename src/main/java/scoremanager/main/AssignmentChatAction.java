@@ -153,7 +153,7 @@ public class AssignmentChatAction extends Action {
         request.setAttribute("isSeller", isSeller);
         request.setAttribute("isBuyer", !isSeller);
         request.setAttribute("chatPartnerId", chatPartnerId);
-
+        request.setAttribute("loginUserId", loginUserId);
         // 通報情報リスト
         request.setAttribute("reports", reports);
 

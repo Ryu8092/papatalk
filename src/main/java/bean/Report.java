@@ -16,12 +16,17 @@ public class Report implements Serializable {
     private String report_content;
     private int report_content_id;
     private String report_reason_name;
-
-    // DAOで取得するユーザー名
     private String user_name;
-
     private User user;
+    private int report_count;
 
+    public int getReport_count() {
+        return report_count;
+    }
+
+    public void setReport_count(int report_count) {
+        this.report_count = report_count;
+    }
     // UserBeanの取得・設定
     public User getUser() {
         return user;

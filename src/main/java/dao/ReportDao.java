@@ -15,25 +15,28 @@ public class ReportDao extends Dao {
 
 	// 通報内容IDからユーザー情報・通報情報を取得
 	// 有効なアカウント（user_status = 0）のみ取得
+	// 通報内容IDからユーザーごとの通報件数・最新通報日時を取得
+	// 有効なアカウント（user_status = 0）のみ取得
 	public List<Report> selectByReportContentId(int report_content_id)
 	        throws Exception {
 
 	    List<Report> list = new ArrayList<>();
 
 	    String sql =
-	        "SELECT r.*, " +
+	        "SELECT " +
+	        "r.reported_user_id, " +
 	        "u.user_name, " +
 	        "u.user_status, " +
-	        "rr.report_reason_name " +
+	        "COUNT(*) AS report_count, " +
+	        "MAX(r.create_at) AS create_at " +
 	        "FROM reports r " +
 	        "INNER JOIN users u " +
 	        "ON r.reported_user_id = u.user_id " +
-	        "INNER JOIN report_reasons rr " +
-	        "ON r.report_reason_id = rr.report_reason_id " +
 	        "WHERE r.report_content_id = ? " +
 	        "AND u.user_status = 0 " +
 	        "AND r.state = 0 " +
-	        "ORDER BY r.create_at DESC";
+	        "GROUP BY r.reported_user_id, u.user_name, u.user_status " +
+	        "ORDER BY MAX(r.create_at) DESC";
 
 	    try (Connection con = getConnection();
 	         PreparedStatement st = con.prepareStatement(sql)) {
@@ -46,25 +49,14 @@ public class ReportDao extends Dao {
 
 	                Report bean = new Report();
 
-	                bean.setReport_id(rs.getInt("report_id"));
-	                bean.setReporter_user_id(rs.getInt("reporter_user_id"));
 	                bean.setReported_user_id(rs.getInt("reported_user_id"));
-	                bean.setReport_reason_id(rs.getInt("report_reason_id"));
-	                bean.setContent(rs.getString("content"));
-
-	                Timestamp timestamp = rs.getTimestamp("create_at");
-	                bean.setCreate_at(timestamp);
-
-	                bean.setState(rs.getInt("state"));
-	                bean.setReport_content(rs.getString("report_content"));
-	                bean.setReport_content_id(rs.getInt("report_content_id"));
-	                bean.setReport_reason_name(rs.getString("report_reason_name"));
-
+	                bean.setReport_count(rs.getInt("report_count"));
+	                bean.setCreate_at(rs.getTimestamp("create_at"));
+	                // ユーザー情報
 	                User user = new User();
 	                user.setUser_id(rs.getInt("reported_user_id"));
 	                user.setUser_name(rs.getString("user_name"));
 	                user.setUser_status(rs.getInt("user_status"));
-
 	                bean.setUser(user);
 
 	                list.add(bean);
@@ -78,90 +70,98 @@ public class ReportDao extends Dao {
 
     // ユーザーIDからおさがりの商品・チャットの通報情報を取得
     // 停止済みユーザーも詳細確認できるようにする
-    public List<Report> selectByUserId(
-            int user_id) throws Exception {
 
-        List<Report> list = new ArrayList<>();
+public List<Report> selectByUserIdAndContentId(
+        int user_id, int report_content_id) throws Exception {
 
-        String sql =
-        	    "SELECT r.*, " +
-        	    "u.user_name, " +
-        	    "u.user_status, " +
-        	    "rr.report_reason_name " +
-        	    "FROM reports r " +
-        	    "INNER JOIN users u " +
-        	    "ON r.reported_user_id = u.user_id " +
-        	    "INNER JOIN report_reasons rr " +
-        	    "ON r.report_reason_id = rr.report_reason_id " +
-        	    "WHERE r.reported_user_id = ? " +
-        	    "ORDER BY r.create_at DESC";
+    List<Report> list = new ArrayList<>();
 
-        try (
-            Connection con = getConnection();
-            PreparedStatement st = con.prepareStatement(sql)
-        ) {
-            st.setInt(1, user_id);
+    String sql =
+            "SELECT r.*, " +
+            "u.user_name, " +
+            "u.user_status, " +
+            "rr.report_reason_name " +
+            "FROM reports r " +
+            "INNER JOIN users u " +
+            "ON r.reported_user_id = u.user_id " +
+            "INNER JOIN report_reasons rr " +
+            "ON r.report_reason_id = rr.report_reason_id " +
+            "WHERE r.reported_user_id = ? " +
+            "AND r.report_content_id = ? " +
+            "ORDER BY r.create_at DESC";
 
-            try (ResultSet rs = st.executeQuery()) {
+    try (
+        Connection con = getConnection();
+        PreparedStatement st = con.prepareStatement(sql)
+    ) {
 
-                while (rs.next()) {
+        // 通報対象ユーザーID
+        st.setInt(1, user_id);
 
-                    Report bean = new Report();
+        // 通報内容ID
+        st.setInt(2, report_content_id);
 
-                    bean.setReport_id(
-                        rs.getInt("report_id"));
+        try (ResultSet rs = st.executeQuery()) {
 
-                    bean.setReporter_user_id(
-                        rs.getInt("reporter_user_id"));
+            while (rs.next()) {
 
-                    bean.setReported_user_id(
-                        rs.getInt("reported_user_id"));
+                Report bean = new Report();
 
-                    bean.setReport_reason_id(
-                        rs.getInt("report_reason_id"));
+                bean.setReport_id(
+                    rs.getInt("report_id"));
 
-                    bean.setContent(
-                        rs.getString("content"));
+                bean.setReporter_user_id(
+                    rs.getInt("reporter_user_id"));
 
-                    // Timestamp型で取得
-                    Timestamp timestamp =
-                        rs.getTimestamp("create_at");
+                bean.setReported_user_id(
+                    rs.getInt("reported_user_id"));
 
-                    bean.setCreate_at(timestamp);
+                bean.setReport_reason_id(
+                    rs.getInt("report_reason_id"));
 
-                    bean.setState(
-                        rs.getInt("state"));
+                bean.setContent(
+                    rs.getString("content"));
 
-                    bean.setReport_content(
-                        rs.getString("report_content"));
+                // Timestamp型で取得
+                Timestamp timestamp =
+                    rs.getTimestamp("create_at");
 
-                    bean.setReport_content_id(
-                        rs.getInt("report_content_id"));
+                bean.setCreate_at(timestamp);
 
-                    bean.setReport_reason_name(
-                        rs.getString("report_reason_name"));
+                bean.setState(
+                    rs.getInt("state"));
 
-                    // ユーザー情報
-                    User user = new User();
+                bean.setReport_content(
+                    rs.getString("report_content"));
 
-                    user.setUser_id(
-                        rs.getInt("reported_user_id"));
+                bean.setReport_content_id(
+                    rs.getInt("report_content_id"));
 
-                    user.setUser_name(
-                        rs.getString("user_name"));
+                bean.setReport_reason_name(
+                    rs.getString("report_reason_name"));
 
-                    user.setUser_status(
-                        rs.getInt("user_status"));
+                // ユーザー情報
+                User user = new User();
 
-                    bean.setUser(user);
+                user.setUser_id(
+                    rs.getInt("reported_user_id"));
 
-                    list.add(bean);
-                }
+                user.setUser_name(
+                    rs.getString("user_name"));
+
+                user.setUser_status(
+                    rs.getInt("user_status"));
+
+                bean.setUser(user);
+
+                list.add(bean);
             }
         }
-
-        return list;
     }
+
+    return list;
+}
+
 
 
     // 通報情報を登録
@@ -239,5 +239,21 @@ public class ReportDao extends Dao {
         }
 
         return userId;
+    }
+    public int updateReportState(int reported_user_id) throws Exception {
+
+        String sql =
+            "UPDATE reports " +
+            "SET state = 1 " +
+            "WHERE reported_user_id = ? " +
+            "AND state = 0";
+
+        try (Connection con = getConnection();
+             PreparedStatement st = con.prepareStatement(sql)) {
+
+            st.setInt(1, reported_user_id);
+
+            return st.executeUpdate();
+        }
     }
 }

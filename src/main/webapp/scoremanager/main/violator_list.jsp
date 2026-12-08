@@ -1,4 +1,3 @@
-
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" %>
 
@@ -382,16 +381,15 @@
                 <!-- ===== メインコンテンツ ===== -->
                 <div class="violator-content">
 
-                    
                     <!-- ===== 通報カテゴリ ===== -->
                     <div class="report-category">
                         <c:out value="${title}" />
                     </div>
 
-                    <!-- ===== 通報件数 ===== -->
+                    <!-- ===== 該当ユーザー数 ===== -->
                     <div class="report-count">
-                        通報件数：
-                        <c:out value="${reports.size()}" />件
+                        該当ユーザー数：
+                        <c:out value="${reports.size()}" />人
                     </div>
 
                     <!-- ===== 通報一覧 ===== -->
@@ -403,7 +401,8 @@
                                 <tr>
                                     <th>ユーザーID</th>
                                     <th>ユーザー名</th>
-                                    <th>通報日時</th>
+                                    <th>通報件数</th>
+                                    <th>最終通報日時</th>
                                 </tr>
                             </thead>
 
@@ -422,7 +421,7 @@
                                                     <c:out value="${report.reported_user_id}" />
                                                 </td>
 
-                                                <!-- 通報されたユーザー名 -->
+                                                <!-- ユーザー名をクリックすると詳細画面へ移動 -->
                                                 <td>
 
                                                     <form
@@ -433,12 +432,12 @@
                                                         <input
                                                             type="hidden"
                                                             name="reported_user_id"
-                                                            value="<c:out value='${report.reported_user_id}' />">
+                                                            value="${report.reported_user_id}">
 
                                                         <input
                                                             type="hidden"
                                                             name="report_content_id"
-                                                            value="<c:out value='${reportContentId}' />">
+                                                            value="${reportContentId}">
 
                                                         <button
                                                             type="submit"
@@ -452,12 +451,17 @@
 
                                                 </td>
 
-                                                <!-- 通報日時（Timestamp形式） -->
+                                                <!-- 通報件数 -->
                                                 <td>
-												    <fmt:formatDate
-												        value="${report.create_at}"
-												        pattern="M月d日 HH時mm分" />
-												</td>
+                                                    <c:out value="${report.report_count}" />件
+                                                </td>
+
+                                                <!-- 最終通報日時 -->
+                                                <td>
+                                                    <fmt:formatDate
+                                                        value="${report.create_at}"
+                                                        pattern="M月d日 HH時mm分" />
+                                                </td>
 
                                             </tr>
 
@@ -468,7 +472,7 @@
                                     <c:otherwise>
 
                                         <tr>
-                                            <td colspan="3" class="empty-message">
+                                            <td colspan="4" class="empty-message">
                                                 該当する通報情報はありません。
                                             </td>
                                         </tr>

@@ -92,8 +92,11 @@ body {
     padding: 9px 25px;
     border-radius: 20px;
     text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
 }
- 
+
 .back-btn:hover {
     background: #193550;
     color: white;
@@ -171,12 +174,15 @@ body {
     </c:choose>
  
     <div class="text-center mt-4">
- 
-        <a href="javascript:history.back()" class="back-btn">
-            戻る
-        </a>
- 
-    </div>
+	    <form action="${pageContext.request.contextPath}/scoremanager/main/ProductListing.action"
+	          method="get">
+	
+	        <button type="submit" class="back-btn">
+	            戻る
+	        </button>
+	
+	    </form>
+	</div>
  
 </div>
  

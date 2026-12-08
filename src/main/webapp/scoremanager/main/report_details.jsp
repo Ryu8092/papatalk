@@ -1,7 +1,6 @@
-
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" %>
-
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <c:import url="/common/base.jsp">
@@ -198,13 +197,24 @@
                 width: 30%;
             }
 
-            /* ===== 通報内容 ===== */
             .report-content {
-                min-width: 180px;
-                min-height: 100px;
-                white-space: pre-wrap;
-                line-height: 1.8;
-            }
+			    min-width: 180px;
+			    min-height: 100px;
+			    white-space: normal;
+			    line-height: 1.8;
+			    text-align: left;
+			}
+
+			/* 通報された文・通報内容 */
+			.history-table th:nth-child(4),
+			.history-table th:nth-child(5),
+			.history-table td:nth-child(4),
+			.history-table td:nth-child(5) {
+			    text-align: left;
+			    padding-left: 14px;
+			    padding-right: 14px;
+			    vertical-align: top;
+			}
 
             /* ===== 対応状態 ===== */
             .status {
@@ -333,7 +343,7 @@
                 }
 
                 .history-table {
-                    min-width: 750px;
+                    min-width: 950px;
                 }
 
                 .account-stop-area {
@@ -343,7 +353,6 @@
                 .bottom-buttons {
                     flex-wrap: wrap;
                 }
-
             }
 
             /* ===== スマートフォン ===== */
@@ -397,7 +406,6 @@
                 .detail-bottom {
                     font-size: 9px;
                 }
-
             }
 
         </style>
@@ -461,6 +469,7 @@
                         <c:remove var="stopMessage" scope="session" />
 
                     </c:if>
+
                     <!-- ===== 通報情報 ===== -->
                     <c:choose>
 
@@ -516,6 +525,7 @@
                                             <th>通報ID</th>
                                             <th>通報者ID</th>
                                             <th>通報理由</th>
+                                            <th>通報された文</th>
                                             <th>通報内容</th>
                                             <th>通報日時</th>
                                             <th>対応状態</th>
@@ -541,12 +551,32 @@
                                                     <c:out value="${report.report_reason_name}" />
                                                 </td>
 
+                                                <!-- 通報された文 -->
                                                 <td class="report-content">
-                                                    <c:out value="${report.content}" />
+                                                    <c:choose>
+                                                        <c:when test="${not empty report.report_content}">
+                                                            <c:out value="${report.report_content}" />
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            なし
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </td>
+
+                                                <!-- 通報者が入力した通報内容 -->
+                                                <td class="report-content">
+                                                    <c:choose>
+                                                        <c:when test="${not empty report.content}">
+                                                            <c:out value="${report.content}" />
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            なし
+                                                        </c:otherwise>
+                                                    </c:choose>
                                                 </td>
 
                                                 <td>
-                                                    <c:out value="${report.create_at}" />
+												    <fmt:formatDate value="${report.create_at}" pattern="M月d日 HH時mm分" />
                                                 </td>
 
                                                 <td>
@@ -602,7 +632,7 @@
 
                         <!-- 戻るボタン -->
                         <form
-                            action="/papatalk/scoremanager/main/Acquisition.action"
+                            action="${pageContext.request.contextPath}/scoremanager/main/Acquisition.action"
                             method="get"
                             class="back-form">
 
@@ -623,7 +653,7 @@
                             <div class="account-stop-area">
 
                                 <form
-                                    action="/papatalk/scoremanager/main/Update.action"
+                                    action="${pageContext.request.contextPath}/scoremanager/main/BanAccountUpdate.action"
                                     method="post"
                                     class="account-stop-form">
 
@@ -631,6 +661,11 @@
                                         type="hidden"
                                         name="reported_user_id"
                                         value="<c:out value='${reports[0].reported_user_id}' />">
+
+                                    <input
+                                        type="hidden"
+                                        name="report_content_id"
+                                        value="<c:out value='${reportContentId}' />">
 
                                     <button type="submit" class="stop-button">
                                         アカウント停止

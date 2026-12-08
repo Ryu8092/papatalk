@@ -27,15 +27,15 @@
                 color: #173b60;
             }
  
-            /* サイドバー */
-            .matching-sidebar {
-                flex: 0 0 240px;
-                background: #fff;
-                border-radius: 14px;
-                box-shadow: 0 4px 16px rgba(31, 55, 85, .08);
-                padding: 12px;
-                box-sizing: border-box;
-            }
+            /* 左側サイドバー */
+			.matching-sidebar {
+			    flex: 0 0 240px;
+			    background: #ffffff;
+			    border-radius: 14px;
+			    box-shadow: 0 4px 16px rgba(31, 55, 85, 0.08);
+			    padding: 20px;
+			    box-sizing: border-box;
+			}
  
             /* メインコンテンツ */
             .matching-main {
@@ -182,10 +182,11 @@
                 }
  
                 .matching-sidebar {
-                    width: 100%;
-                    min-width: 0;
-                    flex-basis: auto;
-                }
+				    width: 100%;
+				    min-width: 0;
+				    flex: 0 0 auto;
+				    box-sizing: border-box;
+				}
  
                 .matching-main {
                     width: 100%;

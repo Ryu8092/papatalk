@@ -16,11 +16,13 @@
                 min-height: 70vh;
             }
  
-            /* 左側サイドバー */
             .page-sidebar {
-                width: 240px;
-                flex-shrink: 0;
-            }
+			    flex: 0 0 240px;
+			    background: #ffffff;
+			    border-radius: 14px;
+			    box-shadow: 0 4px 16px rgba(31, 55, 85, 0.08);
+			    padding: 20px;
+			}
  
             /* 右側メイン */
             .page-main {
@@ -222,8 +224,10 @@
                 }
  
                 .page-sidebar {
-                    width: 100%;
-                }
+				    width: 100%;
+				    flex: 0 0 auto;
+				    box-sizing: border-box;
+				}
  
                 .page-main {
                     width: 100%;

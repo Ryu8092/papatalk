@@ -30,38 +30,10 @@ public class PaymentDoneAction extends Action {
         String Splan = req.getParameter("plan");
         int plan = Integer.parseInt(Splan);
  
-//        int plan;
-//
-//        // プランを数値に変換
-//        switch (selectedPlan) {
-//
-//            case "1day":
-//                plan = 1;
-//                break;
-//
-//            case "1month":
-//                plan = 2;
-//                break;
-//
-//            case "3months":
-//                plan = 3;
-//                break;
-//
-//            default:
-//                throw new IllegalArgumentException("不正なプランです");
-//        }
  
         // サブスク登録
         SubscriptionDAO dao = new SubscriptionDAO();
  
-        // すでに契約中か確認
-        if (dao.select(user_id)) {
-            res.sendRedirect(
-                req.getContextPath()
-                + "/scoremanager/main/PaymentComplate.action"
-            );
-            return;
-        }
  
         // 契約情報を登録
         int result = dao.insert(user_id, plan);

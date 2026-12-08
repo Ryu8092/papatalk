@@ -240,10 +240,10 @@
                                     <%-- 投稿者・投稿日 --%>
                                     <div class="history-post-info">
 
-                                        <c:if test="${not empty post.user_name}">
+                                        <c:if test="${not empty post.nickname}">
                                             <span class="history-post-user">
                                                 投稿者：
-                                                <c:out value="${post.user_name}" />
+                                                <c:out value="${post.nickname}" />
                                             </span>
                                         </c:if>
 

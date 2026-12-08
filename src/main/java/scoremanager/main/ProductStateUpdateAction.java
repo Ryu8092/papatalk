@@ -31,7 +31,11 @@ public class ProductStateUpdateAction extends Action {
         if (session == null ||
             session.getAttribute("user") == null) {
 
-            throw new Exception("ログインしてください。");
+            response.sendRedirect(
+                request.getContextPath()
+                + "/scoremanager/Login.action"
+            );
+            return;
         }
 
         // ③ ログインユーザー取得
@@ -51,7 +55,7 @@ public class ProductStateUpdateAction extends Action {
             !statusStr.matches("[0-9]+")) {
 
             throw new Exception(
-                "商品ID、購入希望者ID、または取引状態が指定されていません。"
+                "商品ID、購入希望者ID、または取引状態が正しくありません。"
             );
         }
 
@@ -65,7 +69,7 @@ public class ProductStateUpdateAction extends Action {
         }
 
         // ⑦ 変更後の取引状態確認
-        if (status != 1 && status != 2 && status != 3) {
+        if (status != 0 && status != 1 && status != 2) {
             throw new Exception("正しい取引状態を指定してください。");
         }
 
@@ -79,13 +83,7 @@ public class ProductStateUpdateAction extends Action {
             throw new Exception("商品が見つかりません。");
         }
 
-        // ⑩ ID確認
-        System.out.println("ログインユーザーID：" + user.getUser_id());
-        System.out.println("商品ID：" + product_id);
-        System.out.println("商品出品者ID：" + product.getSeller_id());
-        System.out.println("購入希望者ID：" + buyer_id);
-
-        // 出品者本人か確認
+        // ⑩ 出品者本人か確認
         if (product.getSeller_id() != user.getUser_id()) {
             throw new Exception(
                 "取引状態を変更する権限がありません。"
@@ -98,26 +96,27 @@ public class ProductStateUpdateAction extends Action {
         // ⑫ 取引状態の変更確認
         if (currentStatus == 0) {
 
-            // 募集中から受け渡し予定への変更のみ許可
+            // 出品中から取引中への変更のみ許可
             if (status != 1) {
                 throw new Exception(
-                    "この取引状態には変更できません。"
+                    "出品中から変更できる状態ではありません。"
                 );
             }
 
         } else if (currentStatus == 1) {
 
-            // 受け渡し予定から完了または中止への変更のみ許可
-            if (status != 2 && status != 3) {
+            // 取引中から出品中（中止）または完了への変更を許可
+            if (status != 0 && status != 2) {
                 throw new Exception(
                     "この取引状態には変更できません。"
                 );
             }
 
-        } else if (currentStatus == 2 || currentStatus == 3) {
+        } else if (currentStatus == 2) {
 
+            // 取引完了後は変更不可
             throw new Exception(
-                "この取引はすでに終了しています。"
+                "この取引はすでに完了しています。"
             );
 
         } else {
@@ -162,12 +161,22 @@ public class ProductStateUpdateAction extends Action {
         request.setAttribute("status", updatedProduct.getStatus());
         request.setAttribute("chats", chats);
 
-        // ログインユーザーは出品者なのでtrue
+        // 出品者としてログインしている
+        request.setAttribute("isSeller", true);
+        request.setAttribute("isBuyer", false);
+        request.setAttribute("loginUserId", user.getUser_id());
+        request.setAttribute("chatPartnerId", buyer_id);
+
+        // 取引状態変更ボタンの表示
         request.setAttribute("showHandoverButton", true);
 
-        // ⑰ JSPへ直接遷移
-        request.getRequestDispatcher(
-            "/scoremanager/main/chat_assignment.jsp"
-        ).forward(request, response);
+        // 通報関連情報はAssignmentChatActionで取得するため、
+        // 状態変更後も通常のチャット画面を再読み込みする
+        response.sendRedirect(
+            request.getContextPath()
+            + "/scoremanager/main/AssignmentChat.action"
+            + "?product_id=" + product_id
+            + "&buyer_id=" + buyer_id
+        );
     }
 }
